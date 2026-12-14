@@ -1,0 +1,1442 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VADIM'S M3 | MIDNIGHT GARAGE</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Montserrat:wght@300;400;600&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    min-height:100vh;
+    background:#030405;
+    color:white;
+    font-family:'Montserrat',sans-serif;
+    overflow-x:hidden;
+}
+
+button{
+    cursor:pointer;
+    font-family:'Orbitron',sans-serif;
+    letter-spacing:2px;
+    transition:.35s;
+}
+
+.screen{
+    min-height:100vh;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:90px 20px 75px;
+    background:radial-gradient(ellipse at 50% 45%,#24212a,#08080c 55%,#020203);
+    overflow:hidden;
+}
+
+.screen.shake{animation:shake .55s ease}
+
+@keyframes shake{
+    0%,100%{transform:translate(0)}
+    20%{transform:translate(-3px,1px)}
+    40%{transform:translate(3px,-2px)}
+    60%{transform:translate(-2px,2px)}
+    80%{transform:translate(2px,-1px)}
+}
+
+.top{
+    position:absolute;
+    z-index:3;
+    top:28px;
+    left:30px;
+    right:30px;
+    display:flex;
+    justify-content:space-between;
+    color:#858b98;
+    font-size:10px;
+    letter-spacing:4px;
+}
+
+.m-logo{
+    color:white;
+    font-family:'Orbitron';
+    font-size:25px;
+    font-weight:900;
+}
+
+.m-logo span{color:#ed1838}
+
+.footer{
+    position:absolute;
+    bottom:25px;
+    color:#696e78;
+    font-size:9px;
+    letter-spacing:4px;
+}
+
+#intro,#dashboard{position:relative;z-index:2}
+
+h1{
+    font-family:'Orbitron';
+    font-size:clamp(35px,8vw,85px);
+    letter-spacing:5px;
+}
+
+.subtitle{
+    color:#a5a9b3;
+    font-size:11px;
+    letter-spacing:7px;
+    margin-top:15px;
+}
+
+.red-line{
+    width:100px;
+    height:2px;
+    background:#ed1838;
+    box-shadow:0 0 20px #ed1838;
+    margin:30px auto;
+}
+
+.start-btn,.secret-btn,.passport-button{
+    background:transparent;
+    border:1px solid #ed1838;
+    color:white;
+    padding:18px 30px;
+    font-size:11px;
+    box-shadow:0 0 20px #ed183833;
+}
+
+.start-btn:hover,.passport-button:hover{
+    background:#ed1838;
+    box-shadow:0 0 35px #ed1838;
+}
+
+#dashboard{
+    display:none;
+    width:100%;
+    max-width:1050px;
+    opacity:0;
+    transition:opacity 2s;
+}
+
+#dashboard.visible{opacity:1}
+
+.status{
+    color:#ed1838;
+    font-family:'Orbitron';
+    font-size:11px;
+    letter-spacing:5px;
+    text-shadow:0 0 12px #ed1838;
+}
+
+/* INSTRUMENT PANEL */
+
+.gauges{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:25px;
+    margin:35px 0;
+}
+
+.gauge{
+    width:180px;
+    height:180px;
+    position:relative;
+    border-radius:50%;
+    background:radial-gradient(circle,#17151b,#09090d 65%,#030304);
+    border:1px solid #4b1824;
+    box-shadow:0 0 20px #ed18381a,inset 0 0 25px #000;
+    overflow:hidden;
+    opacity:.45;
+    transition:1s;
+}
+
+.gauges.active .gauge{
+    opacity:1;
+    box-shadow:0 0 25px #ed18383d,inset 0 0 25px #000;
+}
+
+.gauge svg{width:100%;height:100%;overflow:visible}
+
+.gauge-ring{
+    fill:none;
+    stroke:#3a2028;
+    stroke-width:5;
+    stroke-linecap:round;
+}
+
+.gauge-progress{
+    fill:none;
+    stroke:#ed1838;
+    stroke-width:5;
+    stroke-linecap:round;
+    stroke-dasharray:0 300;
+    filter:drop-shadow(0 0 5px #ed1838);
+}
+
+.gauge-tick{stroke:#77717b;stroke-width:1.5}
+.gauge-tick.major{stroke:#ed1838;stroke-width:2}
+
+.gauge-number{
+    fill:#d6d1d5;
+    font-family:'Orbitron';
+    font-size:10px;
+    text-anchor:middle;
+}
+
+.needle{
+    stroke:white;
+    stroke-width:2.5;
+    stroke-linecap:round;
+    filter:drop-shadow(0 0 5px #ed1838);
+    transform-origin:100px 100px;
+    transform:rotate(-135deg);
+}
+
+.needle-cap{fill:#ed1838;stroke:white;stroke-width:1}
+
+.gauge-center{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-22%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+.gauge-center strong{
+    font-family:'Orbitron';
+    font-size:24px;
+    text-shadow:0 0 12px #ed1838;
+}
+
+.gauge-center span{
+    color:#a8a0a6;
+    font-size:8px;
+    letter-spacing:2px;
+    margin-top:5px;
+}
+
+.gauge-label{
+    position:absolute;
+    bottom:20px;
+    left:0;
+    right:0;
+    color:#ed1838;
+    font-family:'Orbitron';
+    font-size:9px;
+    letter-spacing:3px;
+}
+
+.gear-gauge{
+    width:140px;
+    height:140px;
+    border:1px solid #4b1824;
+    border-radius:50%;
+    background:radial-gradient(circle,#19131a,#050506 70%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 0 20px #ed18381a;
+    opacity:.45;
+    transition:1s;
+}
+
+.gauges.active .gear-gauge{opacity:1}
+
+.gear-value{
+    font-family:'Orbitron';
+    font-size:53px;
+    color:#ed1838;
+    text-shadow:0 0 20px #ed1838;
+}
+
+.gear-caption{
+    font-family:'Orbitron';
+    font-size:9px;
+    color:#999;
+    letter-spacing:3px;
+    margin-top:5px;
+}
+
+/* CAR */
+
+.car-wrap{
+    position:relative;
+    width:100%;
+    margin:15px auto;
+}
+
+.car-wrap::before{
+    content:"";
+    position:absolute;
+    top:35%;
+    left:5%;
+    width:90%;
+    height:35%;
+    background:linear-gradient(90deg,transparent,#dceaff55,transparent);
+    filter:blur(35px);
+    opacity:0;
+    transition:opacity 2s;
+}
+
+.car-wrap.lights-on::before{
+    opacity:1;
+    animation:headlights 2s infinite alternate;
+}
+
+.car-image{
+    width:100%;
+    max-height:430px;
+    object-fit:contain;
+    display:block;
+    opacity:0;
+    transform:translateY(35px) scale(.93);
+    filter:brightness(.3);
+    transition:all 2.5s ease;
+}
+
+.car-image.visible{
+    opacity:1;
+    transform:translateY(0) scale(1);
+    filter:brightness(1.05);
+}
+
+.car-wrap.lights-on .car-image{
+    filter:brightness(1.15) drop-shadow(0 0 15px #dceaff);
+}
+
+.car-title{
+    font-family:'Orbitron';
+    font-size:clamp(28px,5vw,48px);
+    font-weight:900;
+    letter-spacing:5px;
+}
+
+.car-title span{color:#ed1838}
+
+.edition{
+    color:#ed1838;
+    font-size:10px;
+    letter-spacing:7px;
+    margin-top:10px;
+}
+
+.passport-button{
+    margin-top:30px;
+    padding:17px 30px;
+}
+
+.secret-btn{
+    margin-top:15px;
+    background:#b91431;
+}
+
+/* DIGITAL KEY */
+
+#keyScreen{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    padding:25px;
+    text-align:center;
+    background:radial-gradient(ellipse at 50% 45%,#29121b,#10090e 45%,#020203);
+    transition:opacity 1s,visibility 1s;
+}
+
+#keyScreen.hidden{opacity:0;visibility:hidden;pointer-events:none}
+
+.key-top{
+    position:absolute;
+    top:30px;
+    left:30px;
+    right:30px;
+    display:flex;
+    justify-content:space-between;
+    color:#777;
+    font-size:9px;
+    letter-spacing:4px;
+}
+
+.key-overline{
+    color:#ed1838;
+    font-family:'Orbitron';
+    font-size:10px;
+    letter-spacing:5px;
+    margin-bottom:25px;
+}
+
+.digital-key{
+    width:270px;
+    height:440px;
+    border-radius:42px;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:25px;
+    background:linear-gradient(145deg,#29262b,#08080b 65%);
+    border:1px solid #6e2636;
+    box-shadow:0 0 35px #ed183822,0 20px 70px #000;
+    transition:1s;
+}
+
+.digital-key::before{
+    content:"";
+    position:absolute;
+    top:16px;
+    width:55px;
+    height:6px;
+    border-radius:10px;
+    background:#555;
+}
+
+.digital-key.unlocked{
+    border-color:#ed1838;
+    box-shadow:0 0 25px #ed1838,0 0 80px #ed183855;
+    transform:scale(1.04);
+}
+
+.key-icon{
+    width:115px;
+    height:115px;
+    border:2px solid #ed1838;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:#ed1838;
+    font-size:48px;
+    font-family:'Orbitron';
+    font-weight:900;
+    box-shadow:0 0 25px #ed183855;
+    transition:.7s;
+}
+
+.digital-key.unlocked .key-icon{
+    color:white;
+    background:#ed1838;
+    transform:rotate(360deg);
+}
+
+.key-car-name{
+    font-family:'Orbitron';
+    font-size:25px;
+    font-weight:900;
+    letter-spacing:3px;
+}
+
+.key-owner{color:#ed1838;font-size:10px;letter-spacing:4px}
+
+.key-divider{
+    width:75%;
+    height:1px;
+    background:linear-gradient(90deg,transparent,#ed1838,transparent);
+}
+
+.key-signal{color:#777;font-size:9px;letter-spacing:3px}
+
+.key-button{
+    margin-top:35px;
+    padding:19px 35px;
+    color:white;
+    background:transparent;
+    border:1px solid #ed1838;
+    font-size:11px;
+}
+
+.key-button:hover{background:#ed1838}
+
+#unlockMessage{
+    height:20px;
+    margin-top:20px;
+    color:#ed1838;
+    font-family:'Orbitron';
+    font-size:10px;
+    letter-spacing:3px;
+}
+
+/* FLASH */
+
+#flash{
+    position:fixed;
+    inset:0;
+    background:white;
+    opacity:0;
+    pointer-events:none;
+    z-index:60;
+}
+
+#flash.active{animation:flash .7s ease}
+
+@keyframes flash{
+    0%,100%{opacity:0}
+    30%{opacity:.65}
+}
+
+@keyframes headlights{
+    from{opacity:.3;transform:scaleX(.8)}
+    to{opacity:1;transform:scaleX(1.15)}
+}
+
+/* VEHICLE PASSPORT */
+
+#passportOverlay{
+    position:fixed;
+    inset:0;
+    z-index:30;
+    background:rgba(1,2,4,.97);
+    overflow-y:auto;
+    padding:35px 18px;
+    opacity:0;
+    visibility:hidden;
+    transition:.5s;
+}
+
+#passportOverlay.active{opacity:1;visibility:visible}
+
+.passport{
+    position:relative;
+    max-width:950px;
+    margin:25px auto;
+    border:1px solid #64202e;
+    background:linear-gradient(135deg,#151116,#08090c 60%,#170b11);
+    box-shadow:0 0 45px #ed183822;
+    padding:35px;
+    overflow:hidden;
+}
+
+.passport::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:repeating-linear-gradient(0deg,transparent 0px,transparent 5px,#ffffff05 6px);
+}
+
+.passport-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid #64202e;
+    padding-bottom:22px;
+    position:relative;
+}
+
+.passport-logo{
+    font-family:'Orbitron';
+    font-size:26px;
+    font-weight:900;
+}
+
+.passport-logo span{color:#ed1838}
+
+.passport-id{
+    text-align:right;
+    color:#ed1838;
+    font-family:'Orbitron';
+    font-size:9px;
+    letter-spacing:2px;
+    line-height:2;
+}
+
+.passport-kicker{
+    margin-top:30px;
+    color:#ed1838;
+    font-family:'Orbitron';
+    font-size:10px;
+    letter-spacing:5px;
+}
+
+.passport-title{
+    font-family:'Orbitron';
+    font-size:clamp(30px,6vw,58px);
+    font-weight:900;
+    letter-spacing:3px;
+    margin-top:10px;
+}
+
+.passport-title span{color:#ed1838}
+
+.passport-subtitle{
+    margin-top:10px;
+    color:#85818b;
+    font-size:10px;
+    letter-spacing:4px;
+}
+
+.passport-car{
+    position:relative;
+    margin:30px 0;
+    border:1px solid #44202a;
+    background:radial-gradient(ellipse,#29202a,#09090c 70%);
+    min-height:230px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+}
+
+.passport-car img{
+    width:100%;
+    max-height:320px;
+    object-fit:contain;
+    filter:drop-shadow(0 0 20px #ed183833);
+}
+
+.scan-line{
+    position:absolute;
+    left:0;
+    right:0;
+    height:2px;
+    top:0;
+    background:#ed1838;
+    box-shadow:0 0 15px #ed1838;
+    opacity:0;
+}
+
+#passportOverlay.active .scan-line{
+    animation:scan 3s ease-in-out infinite;
+    opacity:1;
+}
+
+@keyframes scan{
+    0%{top:0}
+    50%{top:100%}
+    100%{top:0}
+}
+
+.passport-section-title{
+    font-family:'Orbitron';
+    font-size:12px;
+    color:#ed1838;
+    letter-spacing:4px;
+    margin:30px 0 16px;
+}
+
+.spec-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+}
+
+.spec{
+    border:1px solid #33232a;
+    background:#ffffff05;
+    padding:17px;
+    min-height:85px;
+}
+
+.spec-label{
+    color:#85818b;
+    font-size:9px;
+    letter-spacing:2px;
+    margin-bottom:10px;
+}
+
+.spec-value{
+    font-family:'Orbitron';
+    font-size:17px;
+    font-weight:700;
+}
+
+.spec-value.red{color:#ed1838}
+
+.performance-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+}
+
+.performance{
+    padding:20px 10px;
+    border:1px solid #54202d;
+    text-align:center;
+    background:linear-gradient(145deg,#21131a,#0b0a0d);
+}
+
+.performance strong{
+    display:block;
+    font-family:'Orbitron';
+    font-size:clamp(20px,4vw,32px);
+    color:#ed1838;
+}
+
+.performance span{
+    display:block;
+    color:#aaa;
+    font-size:8px;
+    letter-spacing:2px;
+    margin-top:10px;
+}
+
+.owner-panel{
+    border:1px solid #64202e;
+    padding:22px;
+    margin-top:25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    background:#ed18380a;
+}
+
+.owner-label{
+    color:#888;
+    font-size:9px;
+    letter-spacing:3px;
+}
+
+.owner-name{
+    font-family:'Orbitron';
+    font-size:21px;
+    color:white;
+    margin-top:8px;
+}
+
+.owner-heart{color:#ed1838;font-size:27px}
+
+.passport-stamp{
+    position:absolute;
+    right:35px;
+    bottom:120px;
+    border:2px solid #ed1838;
+    color:#ed1838;
+    padding:8px 13px;
+    font-family:'Orbitron';
+    font-size:9px;
+    letter-spacing:2px;
+    transform:rotate(-10deg);
+    opacity:.7;
+}
+
+.passport-footer{
+    margin-top:35px;
+    padding-top:18px;
+    border-top:1px solid #64202e;
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+    color:#777;
+    font-size:8px;
+    letter-spacing:2px;
+}
+
+.close-passport{
+    display:block;
+    margin:25px auto 0;
+    padding:15px 28px;
+    background:transparent;
+    border:1px solid #ed1838;
+    color:white;
+    font-size:10px;
+}
+
+.close-passport:hover{background:#ed1838}
+
+/* GIFT */
+
+#giftOverlay{
+    position:fixed;
+    inset:0;
+    z-index:40;
+    background:rgba(0,0,0,.96);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    opacity:0;
+    visibility:hidden;
+    transition:.8s;
+}
+
+#giftOverlay.active{opacity:1;visibility:visible}
+
+.gift-heading{
+    font-family:'Orbitron';
+    color:#ed1838;
+    letter-spacing:5px;
+    font-size:13px;
+    margin-bottom:45px;
+}
+
+.envelope{
+    position:relative;
+    width:230px;
+    height:150px;
+    background:#8d1028;
+    border:1px solid #f12b4b;
+    box-shadow:0 0 35px #ed183855;
+    cursor:pointer;
+    animation:float 3s infinite;
+}
+
+.envelope::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:0;
+    height:0;
+    border-left:114px solid transparent;
+    border-right:114px solid transparent;
+    border-top:85px solid #c51c3a;
+    transform-origin:top;
+    transition:.8s;
+    z-index:3;
+}
+
+.envelope.open::before{transform:rotateX(180deg)}
+
+/* ИСПРАВЛЕННОЕ СЕРДЕЧКО — ТОЧНО ПО ЦЕНТРУ */
+
+.envelope::after{
+    content:"♥";
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    font-size:35px;
+    color:white;
+    z-index:4;
+    text-shadow:0 0 15px white;
+    line-height:1;
+}
+
+.envelope-hint{
+    margin-top:35px;
+    color:#a5a9b3;
+    font-size:10px;
+    letter-spacing:3px;
+}
+
+#letter{
+    display:none;
+    max-width:500px;
+    width:100%;
+    padding:35px 25px;
+    background:linear-gradient(145deg,#191319,#08080b);
+    border:1px solid #ed1838;
+    line-height:2;
+}
+
+#letter.active{display:block}
+
+#letter h2{
+    color:#ed1838;
+    font-family:'Orbitron';
+    font-size:21px;
+    margin-bottom:20px;
+}
+
+.letter-close{
+    margin-top:25px;
+    padding:12px 25px;
+    border:1px solid #ed1838;
+    color:white;
+    background:transparent;
+    font-size:10px;
+}
+
+@keyframes float{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-12px)}
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+    .top{left:15px;right:15px;font-size:8px;letter-spacing:2px}
+    .key-top{left:15px;right:15px;font-size:7px;letter-spacing:2px}
+    .digital-key{width:230px;height:375px;gap:20px}
+    .key-icon{width:100px;height:100px;font-size:42px}
+    .key-car-name{font-size:21px}
+    .gauges{gap:12px}
+    .gauge{width:145px;height:145px}
+    .gear-gauge{width:115px;height:115px}
+    .gear-value{font-size:40px}
+    .gauge-center strong{font-size:19px}
+    .car-image{max-height:270px}
+    .passport{padding:20px 15px}
+    .spec-grid{grid-template-columns:1fr 1fr}
+    .spec{padding:12px}
+    .spec-value{font-size:13px}
+    .performance-grid{grid-template-columns:repeat(3,1fr)}
+    .owner-name{font-size:16px}
+    .passport-stamp{right:15px;bottom:115px}
+    .passport-footer{font-size:7px}
+}
+</style>
+</head>
+
+<body>
+
+<audio id="engineSound" src="engine.mp3" preload="auto"></audio>
+
+<!-- DIGITAL KEY -->
+
+<div id="keyScreen">
+
+    <div class="key-top">
+        <div class="m-logo">M<span>///</span></div>
+        <div>SECURE VEHICLE ACCESS</div>
+    </div>
+
+    <div class="key-overline">BMW CONNECTED DRIVE</div>
+
+    <div class="digital-key" id="digitalKey">
+        <div class="key-icon">M</div>
+        <div class="key-car-name">VADIM'S M3</div>
+        <div class="key-owner">PERSONAL ACCESS KEY</div>
+        <div class="key-divider"></div>
+        <div class="key-signal" id="keySignal">● VEHICLE LOCKED</div>
+    </div>
+
+    <button class="key-button" id="unlockButton" onclick="unlockVehicle()">
+        UNLOCK VEHICLE →
+    </button>
+
+    <div id="unlockMessage"></div>
+</div>
+
+<div id="flash"></div>
+
+<!-- MAIN GARAGE -->
+
+<main class="screen" id="mainScreen">
+
+    <div class="top">
+        <div class="m-logo">M<span>///</span></div>
+        <div>PRIVATE ACCESS · VADIM ❤️</div>
+    </div>
+
+    <section id="intro">
+        <h1>WELCOME</h1>
+        <div class="subtitle">TO YOUR GARAGE</div>
+        <div class="red-line"></div>
+        <button class="start-btn" onclick="startEngine()">
+            START ENGINE →
+        </button>
+    </section>
+
+    <section id="dashboard">
+
+        <div class="status">● ENGINE STARTED</div>
+
+        <div class="gauges" id="gauges">
+
+            <div class="gauge">
+                <svg viewBox="0 0 200 200">
+                    <circle class="gauge-ring" cx="100" cy="100" r="77"
+                        stroke-dasharray="300 300"
+                        transform="rotate(135 100 100)"/>
+                    <circle class="gauge-progress" id="rpmProgress"
+                        cx="100" cy="100" r="77"
+                        transform="rotate(135 100 100)"/>
+                    <g id="rpmTicks"></g>
+                    <line class="needle" id="rpmNeedle"
+                        x1="100" y1="100" x2="100" y2="34"/>
+                    <circle class="needle-cap" cx="100" cy="100" r="6"/>
+                </svg>
+                <div class="gauge-center">
+                    <strong id="rpm">0.0</strong>
+                    <span>×1000 RPM</span>
+                </div>
+                <div class="gauge-label">RPM</div>
+            </div>
+
+            <div class="gauge">
+                <svg viewBox="0 0 200 200">
+                    <circle class="gauge-ring" cx="100" cy="100" r="77"
+                        stroke-dasharray="300 300"
+                        transform="rotate(135 100 100)"/>
+                    <circle class="gauge-progress" id="speedProgress"
+                        cx="100" cy="100" r="77"
+                        transform="rotate(135 100 100)"/>
+                    <g id="speedTicks"></g>
+                    <line class="needle" id="speedNeedle"
+                        x1="100" y1="100" x2="100" y2="34"/>
+                    <circle class="needle-cap" cx="100" cy="100" r="6"/>
+                </svg>
+                <div class="gauge-center">
+                    <strong id="speed">0</strong>
+                    <span>KM/H</span>
+                </div>
+                <div class="gauge-label">SPEED</div>
+            </div>
+
+            <div class="gear-gauge">
+                <div class="gear-value" id="gear">N</div>
+                <div class="gear-caption">GEAR</div>
+            </div>
+
+        </div>
+
+        <div class="car-wrap" id="carWrap">
+            <img src="car.png" class="car-image" id="carImage" alt="BMW M3 G80">
+        </div>
+
+        <div class="car-title">BMW <span>M3</span> G80</div>
+        <div class="edition">MIDNIGHT EDITION</div>
+
+        <button class="passport-button" onclick="openPassport()">
+            ◈ VIEW VEHICLE PASSPORT
+        </button>
+
+        <br>
+
+        <button class="secret-btn" onclick="openGift()">
+            ♡ OPEN YOUR GIFT ♡
+        </button>
+
+    </section>
+
+    <div class="footer">BMW M PERFORMANCE · EST. 2026</div>
+</main>
+
+<!-- VEHICLE PASSPORT -->
+
+<div id="passportOverlay">
+
+    <div class="passport">
+
+        <div class="passport-header">
+            <div class="passport-logo">BMW <span>M</span>///</div>
+            <div class="passport-id">
+                VEHICLE IDENTIFICATION<br>
+                M3-G80-2022-RWD
+            </div>
+        </div>
+
+        <div class="passport-kicker">OFFICIAL VEHICLE PROFILE</div>
+
+        <div class="passport-title">BMW M3 <span>G80</span></div>
+
+        <div class="passport-subtitle">
+            2022 · STANDARD VERSION · REAR WHEEL DRIVE
+        </div>
+
+        <div class="passport-car">
+            <img src="car.png" alt="BMW M3 G80">
+            <div class="scan-line"></div>
+        </div>
+
+        <div class="passport-section-title">
+            // VEHICLE SPECIFICATIONS
+        </div>
+
+        <div class="spec-grid">
+
+            <div class="spec">
+                <div class="spec-label">MODEL</div>
+                <div class="spec-value">M3 G80</div>
+            </div>
+
+            <div class="spec">
+                <div class="spec-label">MODEL YEAR</div>
+                <div class="spec-value red">2022</div>
+            </div>
+
+            <div class="spec">
+                <div class="spec-label">ENGINE CODE</div>
+                <div class="spec-value">S58B30</div>
+            </div>
+
+            <div class="spec">
+                <div class="spec-label">ENGINE TYPE</div>
+                <div class="spec-value">INLINE-6</div>
+            </div>
+
+            <div class="spec">
+                <div class="spec-label">DISPLACEMENT</div>
+                <div class="spec-value">2,993 CC</div>
+            </div>
+
+            <div class="spec">
+                <div class="spec-label">INDUCTION</div>
+                <div class="spec-value">TWIN-TURBO</div>
+            </div>
+
+            <div class="spec">
+                <div class="spec-label">FUEL TYPE</div>
+                <div class="spec-value">PETROL</div>
+            </div>
+
+            <div class="spec">
+                <div class="spec-label">DRIVETRAIN</div>
+                <div class="spec-value red">RWD</div>
+            </div>
+
+            <div class="spec">
+                <div class="spec-label">TRANSMISSION</div>
+                <div class="spec-value">6-SPEED MANUAL</div>
+            </div>
+
+            <div class="spec">
+                <div class="spec-label">VEHICLE CLASS</div>
+                <div class="spec-value">M PERFORMANCE</div>
+            </div>
+
+        </div>
+
+        <div class="passport-section-title">
+            // PERFORMANCE DATA
+        </div>
+
+        <div class="performance-grid">
+
+            <div class="performance">
+                <strong>480</strong>
+                <span>HORSEPOWER · HP</span>
+            </div>
+
+            <div class="performance">
+                <strong>550</strong>
+                <span>TORQUE · NM</span>
+            </div>
+
+            <div class="performance">
+                <strong>4.2s</strong>
+                <span>0–100 KM/H</span>
+            </div>
+
+        </div>
+
+        <div class="owner-panel">
+            <div>
+                <div class="owner-label">REGISTERED OWNER</div>
+                <div class="owner-name">VADIM</div>
+            </div>
+            <div class="owner-heart">♥</div>
+        </div>
+
+        <div class="passport-stamp">PRIVATE ACCESS</div>
+
+        <div class="passport-footer">
+            <span>BMW M DIVISION</span>
+            <span>CONFIDENTIAL VEHICLE FILE</span>
+        </div>
+
+        <button class="close-passport" onclick="closePassport()">
+            ← RETURN TO GARAGE
+        </button>
+
+    </div>
+</div>
+
+<!-- PERSONAL GIFT -->
+
+<div id="giftOverlay">
+
+    <div class="gift-heading">A LITTLE SURPRISE FOR YOU</div>
+
+    <div class="envelope" id="envelope" onclick="openLetter()"></div>
+
+    <div class="envelope-hint" id="envelopeHint">
+        TAP TO OPEN YOUR LETTER
+    </div>
+
+    <div id="letter">
+
+        <h2>FOR YOU ❤️</h2>
+
+        <p>
+            Вадим, это твой личный гараж.
+            <br><br>
+            Но самое ценное здесь — не машина,
+            а человек, для которого я всё это создавала.
+            <br><br>
+            Ты особенный для меня.
+            И мне хотелось сделать для тебя
+            что-то такое же особенное.
+            <br><br>
+            Спасибо за моменты, которые мы разделяем,
+            за улыбки и за то, что ты есть.
+            <br><br>
+            С любовью ❤️
+        </p>
+
+        <button class="letter-close" onclick="closeGift()">
+            BACK TO GARAGE
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+let engineStarted=false;
+let vehicleUnlocked=false;
+
+const MAX_RPM=7;
+const MAX_SPEED=300;
+
+/* DIGITAL KEY */
+
+function unlockVehicle(){
+    if(vehicleUnlocked)return;
+    vehicleUnlocked=true;
+
+    const key=document.getElementById('digitalKey');
+    const button=document.getElementById('unlockButton');
+    const signal=document.getElementById('keySignal');
+    const message=document.getElementById('unlockMessage');
+
+    button.disabled=true;
+    button.textContent='CONNECTING...';
+    signal.textContent='● CONNECTING TO VEHICLE';
+
+    setTimeout(()=>{
+        key.classList.add('unlocked');
+        signal.textContent='● VEHICLE UNLOCKED';
+        message.textContent='ACCESS GRANTED';
+        button.textContent='WELCOME, VADIM';
+
+        setTimeout(()=>{
+            document.getElementById('keyScreen').classList.add('hidden');
+        },1100);
+    },900);
+}
+
+/* INSTRUMENTS */
+
+function createTicks(elementId,count,maxValue){
+    const group=document.getElementById(elementId);
+
+    for(let i=0;i<=count;i++){
+        const angle=135+(270/count)*i;
+        const rad=angle*Math.PI/180;
+        const major=i%2===0;
+
+        const x1=100+Math.cos(rad)*(major?72:74);
+        const y1=100+Math.sin(rad)*(major?72:74);
+        const x2=100+Math.cos(rad)*80;
+        const y2=100+Math.sin(rad)*80;
+
+        const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+        line.setAttribute('x1',x1);
+        line.setAttribute('y1',y1);
+        line.setAttribute('x2',x2);
+        line.setAttribute('y2',y2);
+        line.setAttribute('class',major?'gauge-tick major':'gauge-tick');
+        group.appendChild(line);
+
+        if(major){
+            const value=Math.round((i/count)*maxValue);
+            const tx=100+Math.cos(rad)*59;
+            const ty=100+Math.sin(rad)*59+3;
+
+            const label=document.createElementNS('http://www.w3.org/2000/svg','text');
+            label.setAttribute('x',tx);
+            label.setAttribute('y',ty);
+            label.setAttribute('class','gauge-number');
+            label.textContent=value;
+            group.appendChild(label);
+        }
+    }
+}
+
+/* SYNCHRONIZED NEEDLE AND RED ARC */
+
+function setGauge(value,maxValue,needleId,progressId){
+    const ratio=Math.max(0,Math.min(1,value/maxValue));
+    const angle=-135+ratio*270;
+
+    document.getElementById(needleId).style.transform=
+        `rotate(${angle}deg)`;
+
+    const circumference=2*Math.PI*77;
+    const visibleLength=circumference*.75*ratio;
+
+    document.getElementById(progressId).style.strokeDasharray=
+        `${visibleLength} ${circumference}`;
+}
+
+/* FASTER RPM ANIMATION */
+
+function animateRPM(){
+
+    const display=document.getElementById('rpm');
+
+    const phases=[
+        {from:0,to:6.5,duration:450},
+        {from:6.5,to:1.0,duration:650}
+    ];
+
+    let phaseIndex=0;
+    let phaseStart=performance.now();
+
+    function animate(now){
+
+        const phase=phases[phaseIndex];
+
+        const progress=Math.min(
+            1,
+            (now-phaseStart)/phase.duration
+        );
+
+        // Резкий и быстрый подъём оборотов
+        const eased=1-Math.pow(1-progress,2);
+
+        const value=phase.from+
+            (phase.to-phase.from)*eased;
+
+        display.textContent=value.toFixed(1);
+
+        // Стрелка и красная дуга обновляются вместе
+        setGauge(
+            value,
+            MAX_RPM,
+            'rpmNeedle',
+            'rpmProgress'
+        );
+
+        if(progress<1){
+
+            requestAnimationFrame(animate);
+
+        }else if(phaseIndex===0){
+
+            phaseIndex++;
+            phaseStart=performance.now();
+
+            requestAnimationFrame(animate);
+
+        }else{
+
+            // Холостой ход
+            let idleStart=performance.now();
+
+            function idle(nowIdle){
+
+                const elapsed=(nowIdle-idleStart)/1000;
+
+                const idleValue=
+                    0.9+Math.sin(elapsed*2.2)*0.035;
+
+                display.textContent=idleValue.toFixed(1);
+
+                setGauge(
+                    idleValue,
+                    MAX_RPM,
+                    'rpmNeedle',
+                    'rpmProgress'
+                );
+
+                requestAnimationFrame(idle);
+            }
+
+            requestAnimationFrame(idle);
+        }
+    }
+
+    requestAnimationFrame(animate);
+}
+
+/* ENGINE */
+
+function startEngine(){
+
+    if(engineStarted)return;
+    engineStarted=true;
+
+    const flash=document.getElementById('flash');
+    const intro=document.getElementById('intro');
+    const dashboard=document.getElementById('dashboard');
+    const sound=document.getElementById('engineSound');
+    const main=document.getElementById('mainScreen');
+
+    sound.volume=.85;
+    sound.currentTime=0;
+    sound.play().catch(e=>console.log('Audio:',e));
+
+    flash.classList.remove('active');
+    void flash.offsetWidth;
+    flash.classList.add('active');
+
+    main.classList.remove('shake');
+    void main.offsetWidth;
+    main.classList.add('shake');
+
+    setTimeout(()=>{
+
+        intro.style.display='none';
+        dashboard.style.display='block';
+
+        setTimeout(()=>dashboard.classList.add('visible'),100);
+
+        setTimeout(()=>{
+            document.getElementById('carImage').classList.add('visible');
+            document.getElementById('carWrap').classList.add('lights-on');
+        },900);
+
+        setTimeout(()=>{
+            document.getElementById('gauges').classList.add('active');
+        },300);
+
+        animateRPM();
+
+    },500);
+}
+
+/* VEHICLE PASSPORT */
+
+function openPassport(){
+    document.getElementById('passportOverlay').classList.add('active');
+}
+
+function closePassport(){
+    document.getElementById('passportOverlay').classList.remove('active');
+}
+
+/* GIFT */
+
+function openGift(){
+    document.getElementById('giftOverlay').classList.add('active');
+}
+
+function openLetter(){
+
+    document.getElementById('envelope').classList.add('open');
+    document.getElementById('envelopeHint').style.display='none';
+
+    setTimeout(()=>{
+
+        document.getElementById('envelope').style.display='none';
+        document.querySelector('.gift-heading').style.display='none';
+        document.getElementById('letter').classList.add('active');
+
+    },700);
+}
+
+function closeGift(){
+    document.getElementById('giftOverlay').classList.remove('active');
+}
+
+/* INITIALIZATION */
+
+createTicks('rpmTicks',14,MAX_RPM);
+createTicks('speedTicks',10,MAX_SPEED);
+
+setGauge(0,MAX_RPM,'rpmNeedle','rpmProgress');
+setGauge(0,MAX_SPEED,'speedNeedle','speedProgress');
+
+</script>
+
+</body>
+</html>
